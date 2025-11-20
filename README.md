@@ -55,8 +55,8 @@ Analyzes Claude Code conversation logs and extracts **transferable lessons** usi
 npm install -g claude-memory
 
 # Or install from source
-git clone https://github.com/obra/claude-memory.git
-cd claude-memory
+git clone https://github.com/obra/claude-memory-extractor.git
+cd claude-memory-extractor
 npm install && npm run build
 npm link
 ```
@@ -64,8 +64,8 @@ npm link
 ### Option 2: Local Development
 
 ```bash
-git clone https://github.com/obra/claude-memory.git
-cd claude-memory
+git clone https://github.com/obra/claude-memory-extractor.git
+cd claude-memory-extractor
 npm install && npm run build
 
 # Run directly
