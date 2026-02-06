@@ -7,6 +7,7 @@ import * as dotenv from 'dotenv';
 import * as os from 'os';
 import * as path from 'path';
 import { ExtractCommand } from './commands/extract';
+import { SyncCommand } from './commands/sync';
 
 // Load environment variables
 dotenv.config();
@@ -74,7 +75,43 @@ program
     console.log('📚 Learn more: https://github.com/obra/claude-memory');
   });
 
-// Future commands can be added here
+// Sync command - bridge extracted memories into MEMORY.md
+program
+  .command('sync')
+  .description('🔄 Sync extracted memories into Claude Code MEMORY.md files')
+  .option('-e, --extracted-dir <dir>', 'Directory with extracted memory files', path.join(os.homedir(), '.claude/memories/extracted'))
+  .option('-m, --memory-md <path>', 'Target MEMORY.md path (syncs to all projects if not specified)')
+  .option('-c, --min-confidence <n>', 'Minimum confidence score to sync (0-5)', '3.5')
+  .option('--max-lines <n>', 'Max lines in MEMORY.md (default: 190, leaves buffer under 200 limit)', '190')
+  .option('-s, --since <date>', 'Only sync memories created after this ISO date (e.g., "2026-02-01")')
+  .option('--dry-run', 'Show what would be synced without writing')
+  .option('--list-projects', 'List all project MEMORY.md locations')
+  .option('--stats', 'Show extracted memory statistics')
+  .addHelpText('after', `
+Examples:
+  $ claude-memory sync                          # Sync to all project MEMORY.md files
+  $ claude-memory sync --dry-run                # Preview what would sync
+  $ claude-memory sync --stats                  # Show memory statistics
+  $ claude-memory sync --min-confidence 4.0     # Only high-confidence memories
+  $ claude-memory sync --since 2026-02-01       # Only recent memories
+  $ claude-memory sync --list-projects          # List all MEMORY.md locations
+  $ claude-memory sync --memory-md ~/.claude/projects/-Users-me-myproject/memory/MEMORY.md`)
+  .action(async (options) => {
+    options.extractedDir = expandPath(options.extractedDir) || options.extractedDir;
+    options.memoryMd = expandPath(options.memoryMd);
+
+    const command = new SyncCommand({
+      extractedDir: options.extractedDir,
+      memoryMd: options.memoryMd,
+      minConfidence: parseFloat(options.minConfidence),
+      maxLines: parseInt(options.maxLines, 10),
+      since: options.since,
+      dryRun: !!options.dryRun,
+      listProjects: !!options.listProjects,
+      stats: !!options.stats,
+    });
+    await command.execute();
+  });
 
 // Parse arguments
 program.parse(process.argv);
